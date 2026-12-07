@@ -12,11 +12,11 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/plugins/jsvm"
 
-	"github.com/stripe/stripe-go/v76"
-	"github.com/stripe/stripe-go/v76/billingportal/session"
-	checkoutSession "github.com/stripe/stripe-go/v76/checkout/session"
-	"github.com/stripe/stripe-go/v76/customer"
-	"github.com/stripe/stripe-go/v76/webhook"
+	"github.com/stripe/stripe-go/v87"
+	"github.com/stripe/stripe-go/v87/billingportal/session"
+	checkoutSession "github.com/stripe/stripe-go/v87/checkout/session"
+	"github.com/stripe/stripe-go/v87/customer"
+	"github.com/stripe/stripe-go/v87/webhook"
 )
 
 var (
@@ -168,16 +168,16 @@ func handleCreateCheckoutSession(e *core.RequestEvent) error {
 			}
 
 			sessionParams := &stripe.CheckoutSessionParams{
-				Customer:                 &stripeCustomer.ID,
-				PaymentMethodTypes:       stripe.StringSlice([]string{"card"}),
-				BillingAddressCollection: stripe.String("required"),
-				CustomerUpdate:           customerUpdateParams,
-				Mode:                     stripe.String("subscription"),
-				AllowPromotionCodes:      stripe.Bool(true),
-				SuccessURL:               &stripeSuccessURL,
-				CancelURL:                &stripeCancelURL,
-				LineItems:                lineParams,
-				SubscriptionData:         subscriptionParams,
+				Customer:                  &stripeCustomer.ID,
+				AllowedPaymentMethodTypes: stripe.StringSlice([]string{"card"}),
+				BillingAddressCollection:  stripe.String("required"),
+				CustomerUpdate:            customerUpdateParams,
+				Mode:                      stripe.String("subscription"),
+				AllowPromotionCodes:       stripe.Bool(true),
+				SuccessURL:                &stripeSuccessURL,
+				CancelURL:                 &stripeCancelURL,
+				LineItems:                 lineParams,
+				SubscriptionData:          subscriptionParams,
 			}
 			sesh, err := checkoutSession.New(sessionParams)
 			if err != nil {
@@ -197,15 +197,15 @@ func handleCreateCheckoutSession(e *core.RequestEvent) error {
 			}
 
 			sessionParams := &stripe.CheckoutSessionParams{
-				Customer:                 &stripeCustomer.ID,
-				PaymentMethodTypes:       stripe.StringSlice([]string{"card"}),
-				BillingAddressCollection: stripe.String("required"),
-				CustomerUpdate:           customerUpdateParams,
-				Mode:                     stripe.String("payment"),
-				AllowPromotionCodes:      stripe.Bool(true),
-				SuccessURL:               &stripeSuccessURL,
-				CancelURL:                &stripeCancelURL,
-				LineItems:                lineParams,
+				Customer:                  &stripeCustomer.ID,
+				AllowedPaymentMethodTypes: stripe.StringSlice([]string{"card"}),
+				BillingAddressCollection:  stripe.String("required"),
+				CustomerUpdate:            customerUpdateParams,
+				Mode:                      stripe.String("payment"),
+				AllowPromotionCodes:       stripe.Bool(true),
+				SuccessURL:                &stripeSuccessURL,
+				CancelURL:                 &stripeCancelURL,
+				LineItems:                 lineParams,
 			}
 			sesh, err := checkoutSession.New(sessionParams)
 			if err != nil {
@@ -233,16 +233,16 @@ func handleCreateCheckoutSession(e *core.RequestEvent) error {
 		}
 
 		sessionParams := &stripe.CheckoutSessionParams{
-			Customer:                 stripe.String(existingCustomerRecord.GetString("stripe_customer_id")),
-			PaymentMethodTypes:       stripe.StringSlice([]string{"card"}),
-			BillingAddressCollection: stripe.String("required"),
-			CustomerUpdate:           customerUpdateParams,
-			Mode:                     stripe.String("subscription"),
-			AllowPromotionCodes:      stripe.Bool(true),
-			SuccessURL:               &stripeSuccessURL,
-			CancelURL:                &stripeCancelURL,
-			LineItems:                lineParams,
-			SubscriptionData:         subscriptionParams,
+			Customer:                  stripe.String(existingCustomerRecord.GetString("stripe_customer_id")),
+			AllowedPaymentMethodTypes: stripe.StringSlice([]string{"card"}),
+			BillingAddressCollection:  stripe.String("required"),
+			CustomerUpdate:            customerUpdateParams,
+			Mode:                      stripe.String("subscription"),
+			AllowPromotionCodes:       stripe.Bool(true),
+			SuccessURL:                &stripeSuccessURL,
+			CancelURL:                 &stripeCancelURL,
+			LineItems:                 lineParams,
+			SubscriptionData:          subscriptionParams,
 		}
 		sesh, err := checkoutSession.New(sessionParams)
 		if err != nil {
@@ -262,15 +262,15 @@ func handleCreateCheckoutSession(e *core.RequestEvent) error {
 		}
 
 		sessionParams := &stripe.CheckoutSessionParams{
-			Customer:                 stripe.String(existingCustomerRecord.GetString("stripe_customer_id")),
-			PaymentMethodTypes:       stripe.StringSlice([]string{"card"}),
-			BillingAddressCollection: stripe.String("required"),
-			CustomerUpdate:           customerUpdateParams,
-			Mode:                     stripe.String("payment"),
-			AllowPromotionCodes:      stripe.Bool(true),
-			SuccessURL:               &stripeSuccessURL,
-			CancelURL:                &stripeCancelURL,
-			LineItems:                lineParams,
+			Customer:                  stripe.String(existingCustomerRecord.GetString("stripe_customer_id")),
+			AllowedPaymentMethodTypes: stripe.StringSlice([]string{"card"}),
+			BillingAddressCollection:  stripe.String("required"),
+			CustomerUpdate:            customerUpdateParams,
+			Mode:                      stripe.String("payment"),
+			AllowPromotionCodes:       stripe.Bool(true),
+			SuccessURL:                &stripeSuccessURL,
+			CancelURL:                 &stripeCancelURL,
+			LineItems:                 lineParams,
 		}
 		sesh, err := checkoutSession.New(sessionParams)
 		if err != nil {
@@ -498,8 +498,8 @@ func handleStripeWebhook(e *core.RequestEvent) error {
 		recordToSave.Set("cancel_at_period_end", subscription.CancelAtPeriodEnd)
 		recordToSave.Set("cancel_at", int64ToISODate(subscription.CancelAt))
 		recordToSave.Set("canceled_at", int64ToISODate(subscription.CanceledAt))
-		recordToSave.Set("current_period_start", int64ToISODate(subscription.CurrentPeriodStart))
-		recordToSave.Set("current_period_end", int64ToISODate(subscription.CurrentPeriodEnd))
+		recordToSave.Set("current_period_start", int64ToISODate(item.CurrentPeriodStart))
+		recordToSave.Set("current_period_end", int64ToISODate(item.CurrentPeriodEnd))
 		recordToSave.Set("created", int64ToISODate(item.Created))
 		recordToSave.Set("ended_at", int64ToISODate(subscription.EndedAt))
 		recordToSave.Set("trial_start", int64ToISODate(subscription.TrialStart))
@@ -582,8 +582,8 @@ func handleStripeWebhook(e *core.RequestEvent) error {
 			recordToSave.Set("cancel_at_period_end", checkoutSesh.Subscription.CancelAtPeriodEnd)
 			recordToSave.Set("cancel_at", int64ToISODate(checkoutSesh.Subscription.CancelAt))
 			recordToSave.Set("canceled_at", int64ToISODate(checkoutSesh.Subscription.CanceledAt))
-			recordToSave.Set("current_period_start", int64ToISODate(checkoutSesh.Subscription.CurrentPeriodStart))
-			recordToSave.Set("current_period_end", int64ToISODate(checkoutSesh.Subscription.CurrentPeriodEnd))
+			recordToSave.Set("current_period_start", int64ToISODate(checkoutSesh.Subscription.Items.Data[0].CurrentPeriodStart))
+			recordToSave.Set("current_period_end", int64ToISODate(checkoutSesh.Subscription.Items.Data[0].CurrentPeriodEnd))
 			recordToSave.Set("created", int64ToISODate(item.Created))
 			recordToSave.Set("ended_at", int64ToISODate(checkoutSesh.Subscription.EndedAt))
 			recordToSave.Set("trial_start", int64ToISODate(checkoutSesh.Subscription.TrialStart))
